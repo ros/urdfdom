@@ -4,8 +4,9 @@
    XML Schema for URDF v1.2
 
    This is a proposal XML Schema to validate the original URDF file
-   format. It supports PR2 extensions (transmission) but not the
-   Gazebo ones.
+   format. It supports PR2 extensions (transmission), the gazebo,
+   ros2_control and mujoco extension tags (content not checked), and
+   any element or attribute in a foreign XML namespace.
 
   -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
@@ -170,11 +171,14 @@
       <xs:element name="inertial" type="inertial" minOccurs="0" maxOccurs="1" />
       <xs:element name="visual" type="visual" />
       <xs:element name="collision" type="collision" />
+      <!-- namespaced extensions, e.g. <drake:proximity_properties> -->
+      <xs:any namespace="##other" processContents="lax" />
     </xs:choice>
     <xs:attribute name="name" type="xs:string" use="required" />
 
     <!-- FIXME: undocumented but used by PR2 -->
     <xs:attribute name="type" type="xs:string" />
+    <xs:anyAttribute namespace="##other" processContents="lax" />
   </xs:complexType>
 
 
@@ -340,16 +344,18 @@
     <xs:attribute name="update_rate" type="xs:string" />
   </xs:complexType>
 
-    <xs:complexType name="gazebo">
-        <!-- Allow any content within gazebo -->
-        <!-- for Gazebo Classic:
-    https://classic.gazebosim.org/tutorials?tut=ros_urdf&cat=connect_ros -->
-        <!-- for newest Gazebo:
-    http://sdformat.org/tutorials?tut=sdformat_urdf_extensions&cat=specification&-->
-        <xs:sequence>
-            <xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax" />
-        </xs:sequence>
-    </xs:complexType>
+  <!-- Open content for simulator/framework extension tags (gazebo,
+       ros2_control, mujoco). Their structure is owned by those projects,
+       so any attributes, children and text are accepted.
+    Gazebo Classic: https://classic.gazebosim.org/tutorials?tut=ros_urdf&cat=connect_ros
+    Gazebo: http://sdformat.org/tutorials?tut=sdformat_urdf_extensions&cat=specification&
+    -->
+  <xs:complexType name="extension" mixed="true">
+    <xs:sequence>
+      <xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax" />
+    </xs:sequence>
+    <xs:anyAttribute processContents="lax" />
+  </xs:complexType>
 
   <!-- joint node type -->
   <xs:complexType name="joint">
@@ -375,6 +381,9 @@
     </xs:all>
     <xs:attribute name="name" type="xs:string" use="required" />
     <xs:attribute name="type" type="JointType" use="required" />
+    <!-- XSD 1.0 forbids xs:any inside xs:all, so joints accept namespaced
+         attributes but not namespaced child elements. -->
+    <xs:anyAttribute namespace="##other" processContents="lax" />
   </xs:complexType>
 
   <!-- root node is always robot -->
@@ -394,18 +403,28 @@
 	<xs:element name="transmission"
 		    type="transmission" minOccurs="0" maxOccurs="unbounded" />
 
-	<!-- FIXME: gazebo extension not supported -->
   <xs:element name="gazebo"
-		    type="gazebo" minOccurs="0" maxOccurs="unbounded" />
+		    type="extension" minOccurs="0" maxOccurs="unbounded" />
+  <xs:element name="ros2_control"
+		    type="extension" minOccurs="0" maxOccurs="unbounded" />
+  <xs:element name="mujoco"
+		    type="extension" minOccurs="0" maxOccurs="unbounded" />
 
   <xs:element name="sensor"
         type="sensor" minOccurs="0" maxOccurs="unbounded" />
+
+  <!-- Namespaced extensions. URDF elements are unqualified, so ##other
+       (any namespace except none) cannot clash with them. Un-namespaced
+       extensions must be listed above explicitly. -->
+  <xs:any namespace="##other" processContents="lax"
+          minOccurs="0" maxOccurs="unbounded" />
 
       </xs:sequence>
       <xs:attribute name="name" type="xs:string" use="required" />
 
       <!-- TM: I suggest adding the following attribute. -->
       <xs:attribute name="version" type="xs:string" default="1.0" />
+      <xs:anyAttribute namespace="##other" processContents="lax" />
     </xs:complexType>
   </xs:element>
 </xs:schema>
