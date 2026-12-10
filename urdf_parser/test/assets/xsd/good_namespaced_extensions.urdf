@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot name="ns" xmlns:drake="http://drake.mit.edu" drake:flag="1">
+  <link name="base_link" drake:collision_filter="a">
+    <drake:proximity_properties>
+      <drake:compliant_hydroelastic/>
+    </drake:proximity_properties>
+  </link>
+  <link name="arm"/>
+  <joint name="j1" type="continuous" drake:note="x">
+    <parent link="base_link"/>
+    <child link="arm"/>
+  </joint>
+  <drake:collision_filter_group name="g"/>
+</robot>

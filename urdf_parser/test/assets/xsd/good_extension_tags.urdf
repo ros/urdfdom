@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot name="ext">
+  <link name="base_link"/>
+  <link name="arm"/>
+  <joint name="j1" type="continuous">
+    <parent link="base_link"/>
+    <child link="arm"/>
+  </joint>
+  <ros2_control name="sys" type="system">
+    <hardware>
+      <plugin>mock_components/GenericSystem</plugin>
+    </hardware>
+    <joint name="j1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+    </joint>
+  </ros2_control>
+  <gazebo reference="arm">
+    <material>Gazebo/Orange</material>
+  </gazebo>
+  <mujoco>
+    <compiler meshdir="meshes" balanceinertia="true"/>
+  </mujoco>
+</robot>
