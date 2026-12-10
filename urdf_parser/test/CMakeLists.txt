@@ -67,3 +67,20 @@ foreach(GTEST_SOURCE_file ${tests})
 
   set_tests_properties(${BINARY_NAME}_locale PROPERTIES TIMEOUT 240 ENVIRONMENT LC_ALL=nl_NL.UTF-8)
 endforeach()
+
+#################################################
+# Validate fixtures against xsd/urdf.xsd (skipped if xmllint is missing).
+# Each good_* file must validate; each bad_* file must be rejected.
+find_program(XMLLINT_EXECUTABLE xmllint)
+if(XMLLINT_EXECUTABLE)
+  file(GLOB xsd_fixtures ${CMAKE_CURRENT_SOURCE_DIR}/assets/xsd/*.urdf)
+  foreach(fixture ${xsd_fixtures})
+    get_filename_component(fixture_name ${fixture} NAME_WE)
+    add_test(NAME xsd_${fixture_name}
+             COMMAND ${XMLLINT_EXECUTABLE} --noout
+                     --schema ${PROJECT_SOURCE_DIR}/xsd/urdf.xsd ${fixture})
+    if(fixture_name MATCHES "^bad_")
+      set_tests_properties(xsd_${fixture_name} PROPERTIES WILL_FAIL TRUE)
+    endif()
+  endforeach()
+endif()

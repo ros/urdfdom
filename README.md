@@ -171,6 +171,32 @@ In version 1.2, `revolute` and `prismatic` joints additionally require both `low
 - Single integers (e.g., `"1"`) are not valid
 - Trailing characters (e.g., `"1.0~pre6"`) are not allowed
 
+### XML Schema Validation
+
+`xsd/urdf.xsd` is an XML Schema (XSD 1.0) for URDF and can be used with any validator, e.g.:
+
+```
+xmllint --noout --schema xsd/urdf.xsd my_robot.urdf
+```
+
+Besides the core URDF tags, the schema accepts extension tags from other tools:
+
+- **Known extension tags**: `<gazebo>`, `<ros2_control>` and `<mujoco>` are allowed under `<robot>`. Their contents and attributes are not checked.
+- **Namespaced extensions**: any element or attribute in an XML namespace is accepted under `<robot>` and `<link>`. Namespaced attributes, but not namespaced child elements, are also accepted on `<joint>`.
+
+```xml
+<robot name="my_robot" xmlns:drake="http://drake.mit.edu">
+  <link name="base_link">
+    <drake:proximity_properties/>
+  </link>
+  <ros2_control name="system" type="system">
+    <hardware><plugin>mock_components/GenericSystem</plugin></hardware>
+  </ros2_control>
+</robot>
+```
+
+Any other un-namespaced tag that is not part of URDF still fails validation. To use a new tool's extension, either put it in a namespace or add it to the schema next to `<ros2_control>`.
+
 ### Installing from Source with ROS Debians
 
 **Warning: this will break ABI compatibility with future /opt/ros updates through the debian package manager. This is a hack, use at your own risk.**

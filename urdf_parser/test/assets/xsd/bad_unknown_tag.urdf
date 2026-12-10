@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<robot name="bad">
+  <link name="base_link"/>
+  <not_an_extension/>
+</robot>
