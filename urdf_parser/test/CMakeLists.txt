@@ -1,14 +1,27 @@
-include_directories(
-  ${CMAKE_CURRENT_SOURCE_DIR}/gtest/include
-  ${CMAKE_CURRENT_SOURCE_DIR}/gtest
-  ${CMAKE_CURRENT_SOURCE_DIR}
-)
+option(URDFDOM_USE_SYSTEM_GTEST "Use an installed GTest instead of the bundled copy" ON)
 
-# Build gtest
-add_library(gtest STATIC gtest/src/gtest-all.cc)
-add_library(gtest_main STATIC gtest/src/gtest_main.cc)
-target_link_libraries(gtest_main gtest)
-target_compile_features(gtest PUBLIC cxx_std_11)
+set(URDFDOM_GTEST_LIBS)
+if(URDFDOM_USE_SYSTEM_GTEST)
+  find_package(GTest QUIET)
+endif()
+
+if(GTest_FOUND)
+  set(URDFDOM_GTEST_LIBS GTest::gtest_main GTest::gtest)
+else()
+  include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/gtest/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/gtest
+  )
+
+  # Build gtest
+  add_library(gtest STATIC gtest/src/gtest-all.cc)
+  add_library(gtest_main STATIC gtest/src/gtest_main.cc)
+  target_link_libraries(gtest_main gtest)
+  target_compile_features(gtest PUBLIC cxx_std_11)
+  set(URDFDOM_GTEST_LIBS gtest_main gtest)
+endif()
+
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 execute_process(COMMAND cmake -E remove_directory ${CMAKE_BINARY_DIR}/test_results)
 execute_process(COMMAND cmake -E make_directory ${CMAKE_BINARY_DIR}/test_results)
@@ -44,8 +57,7 @@ foreach(GTEST_SOURCE_file ${tests})
   add_executable(${BINARY_NAME} ${GTEST_SOURCE_file})
 
   target_link_libraries(${BINARY_NAME}
-    gtest_main
-    gtest
+    ${URDFDOM_GTEST_LIBS}
     urdfdom_model
   )
   if (UNIX)
