@@ -79,6 +79,46 @@ TEST(URDF_SCHEMA_JOINT_LIMITS, limits_zero_effort_and_velocity_allowed_v1_0)
   EXPECT_DOUBLE_EQ(0.0, model->getJoint("j1")->limits->velocity);
 }
 
+TEST(URDF_SCHEMA_JOINT_LIMITS, continuous_limit_missing_effort_defaults_to_inf_v1_0)
+{
+  std::string urdf_str = R"urdf(
+    <robot name="r" version="1.0">
+      <link name="l1"/>
+      <link name="l2"/>
+      <joint name="j1" type="continuous">
+        <parent link="l1"/>
+        <child link="l2"/>
+        <limit velocity="1.0"/>
+      </joint>
+    </robot>
+  )urdf";
+  urdf::ModelInterfaceSharedPtr model = urdf::parseURDF(urdf_str);
+  ASSERT_NE(nullptr, model);
+  ASSERT_NE(nullptr, model->getJoint("j1")->limits);
+  EXPECT_TRUE(std::isinf(model->getJoint("j1")->limits->effort));
+  EXPECT_DOUBLE_EQ(1.0, model->getJoint("j1")->limits->velocity);
+}
+
+TEST(URDF_SCHEMA_JOINT_LIMITS, continuous_limit_missing_velocity_defaults_to_inf_v1_0)
+{
+  std::string urdf_str = R"urdf(
+    <robot name="r" version="1.0">
+      <link name="l1"/>
+      <link name="l2"/>
+      <joint name="j1" type="continuous">
+        <parent link="l1"/>
+        <child link="l2"/>
+        <limit effort="10.0"/>
+      </joint>
+    </robot>
+  )urdf";
+  urdf::ModelInterfaceSharedPtr model = urdf::parseURDF(urdf_str);
+  ASSERT_NE(nullptr, model);
+  ASSERT_NE(nullptr, model->getJoint("j1")->limits);
+  EXPECT_DOUBLE_EQ(10.0, model->getJoint("j1")->limits->effort);
+  EXPECT_TRUE(std::isinf(model->getJoint("j1")->limits->velocity));
+}
+
 TEST(URDF_SCHEMA_JOINT_LIMITS, limits_missing_effort_fails_v1_0)
 {
   EXPECT_EQ(nullptr, parseAsset("bad_limit_no_effort.urdf"));
