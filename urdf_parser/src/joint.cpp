@@ -171,7 +171,7 @@ bool parseJointLimits(JointLimits &jl, tinyxml2::XMLElement* config,
   // Get joint effort limit
   const char* effort_str = config->Attribute("effort");
   if (effort_str == NULL){
-    if (version.less_than(1, 2))
+    if (version.less_than(1, 2) && joint_type != Joint::CONTINUOUS)
     {
       CONSOLE_BRIDGE_logError("joint [%s]: limit has no effort", joint_name.c_str());
       return false;
@@ -200,7 +200,7 @@ bool parseJointLimits(JointLimits &jl, tinyxml2::XMLElement* config,
   // Get joint velocity limit
   const char* velocity_str = config->Attribute("velocity");
   if (velocity_str == NULL){
-    if (version.less_than(1, 2))
+    if (version.less_than(1, 2) && joint_type != Joint::CONTINUOUS)
     {
       CONSOLE_BRIDGE_logError("joint [%s]: limit has no velocity", joint_name.c_str());
       return false;
